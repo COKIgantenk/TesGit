@@ -1,0 +1,55 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int      @id @default(autoincrement())
+  name     String
+  email    String   @unique
+  password String
+  role     String   // admin | kasir | customer
+
+  transactions Transaksi[]
+}
+
+model Menu {
+  id        Int    @id @default(autoincrement())
+  name      String
+  price     Int
+  category  String
+  image     String?
+}
+
+model Transaksi {
+  id            Int        @id @default(autoincrement())
+  customerName  String
+  orderType     String
+  paymentMethod String?
+  kasirId       Int
+  total         Int
+  createdAt     DateTime @default(now())
+
+  user      User       @relation(fields: [kasirId], references: [id])
+  details   DetailTransaksi[]
+}
+
+model DetailTransaksi {
+  id          Int    @id @default(autoincrement())
+  menuId      Int
+  qty         Int
+  price       Int
+  transaksiId Int
+
+  transaksi Transaksi @relation(fields: [transaksiId], references: [id])
+}
